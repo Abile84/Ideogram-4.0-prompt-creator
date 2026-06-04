@@ -1,6 +1,8 @@
 # Ideogram-4.0-prompt-creator
 A lightweight, zero-dependency browser tool for visually composing structured JSON prompts for Ideogram 4
 
+![Ideogram 4 prompt builder GUI](screenshot1.png)
+
 
 
 
@@ -26,6 +28,8 @@ Ideogram 4 is trained on structured JSON captions rather than plain text. While 
 - **No build step, no dependencies** — pure HTML, CSS, and JavaScript; open `index.html` in any modern browser
 
 ---
+
+![Ideogram 4 prompt builder GUI](screenshot2.png)
 
 ## Getting started
 
