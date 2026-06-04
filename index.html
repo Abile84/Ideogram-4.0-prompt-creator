@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideogram 4 — Prompt Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="2" y="2" width="7" height="7" rx="1.5" fill="#378ADD"/>
+    <rect x="11" y="2" width="7" height="7" rx="1.5" fill="#3EC97A"/>
+    <rect x="2" y="11" width="7" height="7" rx="1.5" fill="#F5A623"/>
+    <rect x="11" y="11" width="7" height="7" rx="1.5" fill="#E25C5C"/>
+  </svg>
+  <h1 class="app-title">Ideogram 4 Prompt Builder</h1>
+  <span>Draw the bboxes on the canvas, fill in the fields, and copy the structured JSON</span>
+</header>
+
+<div class="app-body">
+
+  <!-- ═══ LEFT: Canvas ═══ -->
+  <div class="left">
+
+    <div class="card">
+      <div class="canvas-controls">
+        <label for="preset">Sizes:</label>
+        <select id="preset">
+          <option value="1024,1024">1024 × 1024 (1:1)</option>
+          <option value="1344,768">1344 × 768 (16:9)</option>
+          <option value="768,1344">768 × 1344 (9:16)</option>
+          <option value="1216,832">1216 × 832 (3:2)</option>
+          <option value="832,1216">832 × 1216 (2:3)</option>
+          <option value="custom">Custom sizes…</option>
+        </select>
+        <span id="custom-fields">
+          <input type="number" id="cw" value="1024" min="256" max="2048" style="width:72px">
+          <label>×</label>
+          <input type="number" id="ch" value="1024" min="256" max="2048" style="width:72px">
+        </span>
+        <button class="btn btn-danger" onclick="resetCanvas()">
+          ✕ Reset bbox
+        </button>
+      </div>
+      <div class="canvas-outer">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="main-canvas"></canvas>
+        </div>
+      </div>
+      <p class="hint">Drag to draw a bounding box · Click on an existing bounding box to select and edit it</p>
+    </div>
+
+  </div>
+
+  <!-- ═══ RIGHT: Controls + Output ═══ -->
+  <div class="right">
+
+    <!-- High level description -->
+    <div class="card">
+      <div class="card-title">General description</div>
+      <div class="field">
+        <label class="field-label" for="hld">high_level_description <span style="opacity:.5">(optional)</span></label>
+        <textarea id="hld" rows="2" placeholder="For example: A photo of a barista creating latte art in a cozy café."></textarea>
+      </div>
+    </div>
+
+    <!-- Style description -->
+    <div class="card">
+      <div class="card-title">Style description <span style="opacity:.5;font-weight:400;text-transform:none;font-size:11px">(optional)</span></div>
+
+      <div class="field">
+        <label class="field-label" for="medium">medium</label>
+        <select id="medium">
+          <option value="">— not specified —</option>
+          <option value="photograph">photograph</option>
+          <option value="illustration">illustration</option>
+          <option value="3d_render">3d_render</option>
+          <option value="painting">painting</option>
+          <option value="graphic_design">graphic_design</option>
+          <option value="other">other..</option>
+        </select>
+      </div>
+
+      <div class="field" id="medium-other-field" style="display:none">
+        <label class="field-label" for="medium-other">medium (free text)</label>
+        <input type="text" id="medium-other" placeholder="e.g. watercolor, pixel_art…">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="aesthetics">aesthetics</label>
+        <input type="text" id="aesthetics" placeholder="e.g. moody, cinematic, desaturated">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="lighting">lighting</label>
+        <input type="text" id="lighting" placeholder="e.g. golden hour, rim light, dramatic shadows">
+      </div>
+
+      <div class="field" id="photo-field">
+        <label class="field-label" for="photo">photo <span style="opacity:.5">(only for photograph)</span></label>
+        <input type="text" id="photo" placeholder="e.g. 35mm, f/1.4, bokeh, eye-level">
+      </div>
+
+      <div class="field" id="artstyle-field" style="display:none">
+        <label class="field-label" for="art_style">art_style</label>
+        <input type="text" id="art_style" placeholder="e.g. flat vector illustration, bold outlines">
+      </div>
+
+      <div class="field">
+        <label class="field-label">global color palette <span style="opacity:.5">(max 16 colors)</span></label>
+        <div class="palette-row" id="global-palette"></div>
+      </div>
+    </div>
+
+    <!-- Background -->
+    <div class="card">
+      <div class="card-title">Background</div>
+      <div class="field">
+        <label class="field-label" for="background">Description of the background / setting</label>
+        <textarea id="background" rows="2" placeholder="E.g. A sunny city street lined with green hedges…"></textarea>
+      </div>
+    </div>
+
+    <!-- Bounding boxes -->
+    <div class="card">
+      <div class="card-title">Bounding box — elements</div>
+
+      <div id="bbox-list">
+        <p class="no-bbox">No bounding box. Draw on the canvas.</p>
+      </div>
+
+      <!-- Editor for the selected bbox -->
+      <div id="bbox-editor" class="bbox-editor">
+        <div class="card-title" style="margin-bottom:8px">Edit selected item</div>
+
+        <div class="row2" style="margin-bottom:8px">
+          <div class="field" style="margin-bottom:0">
+            <label class="field-label" for="el-type">tipo</label>
+            <select id="el-type">
+              <option value="obj">obj</option>
+              <option value="text">text</option>
+            </select>
+          </div>
+          <div class="field" id="text-field" style="display:none;margin-bottom:0">
+            <label class="field-label" for="el-text">text to render</label>
+            <input type="text" id="el-text" placeholder="e.g. HELLO WORLD">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="el-desc">description</label>
+          <textarea id="el-desc" rows="2" placeholder="Describe this item in detail…"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">color_palette element <span style="opacity:.5">(max 5)</span></label>
+          <div class="palette-row" id="el-palette"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON Output -->
+    <div class="card">
+      <div class="card-title">JSON output</div>
+      <textarea class="json-out" id="json-out" readonly placeholder="The JSON  structure will appear here as you fill in the fields…"></textarea>
+      <div class="json-footer">
+        <button class="btn btn-primary" onclick="copyJson()">&#x2398; Copy JSON</button>
+        <span class="copy-feedback" id="copy-feedback">✓ Copied to the clipboard!</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
