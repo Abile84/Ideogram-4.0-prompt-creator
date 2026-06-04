@@ -193,4 +193,4 @@ To use the tool fully offline, replace the Google Fonts import at the top of `st
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+GNU— see [LICENSE](LICENSE) for details.
